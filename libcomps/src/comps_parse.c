@@ -240,6 +240,7 @@ signed char comps_parse_file(COMPS_Parsed *parsed, FILE *f,
                           comps_str(XML_ErrorString(
                                     XML_GetErrorCode(parsed->parser))));
             parsed->fatal_error = 1;
+            break;
         }
         if (bytes_read == 0) break;
     }
