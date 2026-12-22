@@ -566,9 +566,10 @@ void comps_mrtree_unset(COMPS_MRTree * rt, const char * key) {
             rtdata = (COMPS_MRTreeData*)
                      ((struct Relation*)path->last->data)->child_it->data;
 
-            /*remove all predecessor of deleted node (recursive) with no childs*/
-            while (rtdata->subnodes->last == NULL) {
-                printf("removing '%s'\n", rtdata->key);
+            /*remove all predecessor of deleted node (recursive)
+             *with no childs and no data*/
+            while (rtdata->subnodes->last == NULL &&
+                   (rtdata->data == NULL || rtdata->data->first == NULL)) {
                 comps_mrtree_data_destroy(rtdata);
                 comps_hslist_remove(
                             ((struct Relation*)path->last->data)->parent_nodes,
@@ -576,7 +577,10 @@ void comps_mrtree_unset(COMPS_MRTree * rt, const char * key) {
                 free(((struct Relation*)path->last->data)->child_it);
                 it = path->last;
                 comps_hslist_remove(path, path->last);
+                free(it->data);
                 free(it);
+                if (path->last == NULL)
+                    break;
                 rtdata = (COMPS_MRTreeData*)
                          ((struct Relation*)path->last->data)->child_it->data;
             }
@@ -592,9 +596,9 @@ void comps_mrtree_unset(COMPS_MRTree * rt, const char * key) {
             comps_hslist_destroy(&path);
             return;
         }
-        subnodes = ((COMPS_MRTreeData*)it->data)->subnodes;
         relation->parent_nodes = subnodes;
         relation->child_it = it;
+        subnodes = ((COMPS_MRTreeData*)it->data)->subnodes;
         comps_hslist_append(path, (void*)relation, 0);
     }
     comps_hslist_destroy(&path);
